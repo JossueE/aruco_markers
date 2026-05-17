@@ -28,7 +28,7 @@ cd
 git clone https://github.com/JossueE/aruco_markers.git aruco-markers
 cd ~/aruco-markers
 
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
