@@ -13,11 +13,15 @@ All three sizes (marker, inter-marker spacing, outer margin) are configurable.
 from __future__ import annotations
 
 from pathlib import Path
+import zlib
 
 import cv2
 import numpy as np
 
-from aruco_dictionary import ArucoDictionary
+try:
+    from .aruco_dictionary import ArucoDictionary
+except ImportError:
+    from aruco_dictionary import ArucoDictionary
 
 
 class ArucoGenerator:
@@ -79,15 +83,64 @@ class ArucoGenerator:
 
     def save_board(
         self,
-        output_path: str | Path = "outputs/aruco_marker_board.png",
+        output_path: str | Path = "outputs/aruco_marker_board.pdf",
     ) -> Path:
         """Generates and writes the 2x2 board to disk; returns the final path."""
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         image = self.generate_board()
-        cv2.imwrite(str(output_path), image)
+        if output_path.suffix.lower() == ".pdf":
+            self._write_pdf(image, output_path)
+        else:
+            cv2.imwrite(str(output_path), image)
         return output_path
+
+    @staticmethod
+    def _write_pdf(image: np.ndarray, output_path: Path) -> None:
+        """Writes a single grayscale image as a minimal PDF."""
+        height, width = image.shape[:2]
+        compressed = zlib.compress(image.tobytes())
+        content = f"q {width} 0 0 {height} 0 0 cm /Im0 Do Q\n".encode("ascii")
+
+        objects = [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            (
+                f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width} {height}] "
+                f"/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"
+            ).encode("ascii"),
+            (
+                f"<< /Type /XObject /Subtype /Image /Width {width} /Height {height} "
+                f"/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode "
+                f"/Length {len(compressed)} >>\nstream\n"
+            ).encode("ascii") + compressed + b"\nendstream",
+            (
+                f"<< /Length {len(content)} >>\nstream\n"
+            ).encode("ascii") + content + b"endstream",
+        ]
+
+        pdf = bytearray(b"%PDF-1.4\n")
+        offsets = []
+        for index, obj in enumerate(objects, start=1):
+            offsets.append(len(pdf))
+            pdf.extend(f"{index} 0 obj\n".encode("ascii"))
+            pdf.extend(obj)
+            pdf.extend(b"\nendobj\n")
+
+        xref_offset = len(pdf)
+        pdf.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+        pdf.extend(b"0000000000 65535 f \n")
+        for offset in offsets:
+            pdf.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+        pdf.extend(
+            (
+                f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\n"
+                f"startxref\n{xref_offset}\n%%EOF\n"
+            ).encode("ascii")
+        )
+
+        output_path.write_bytes(pdf)
 
     def show_board(self) -> None:
         """Displays the 2x2 board in an OpenCV window (press any key to close)."""
@@ -105,6 +158,6 @@ if __name__ == "__main__":
         outer_margin=60,
     )
     saved_to = generator.save_board()
-    image = cv2.imread(str(saved_to))
+    image = generator.generate_board()
     print(f"Saved 4 markers (2x2) to: {saved_to.resolve()}")
     print(f"Board image size: {image.shape[1]} x {image.shape[0]} px")

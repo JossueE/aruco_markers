@@ -9,7 +9,10 @@ from typing import List, Optional, Tuple
 import cv2
 import numpy as np
 
-from aruco_dictionary import ArucoDictionary
+try:
+    from .aruco_dictionary import ArucoDictionary
+except ImportError:
+    from aruco_dictionary import ArucoDictionary
 
 
 class ArucoDetector:
@@ -39,7 +42,10 @@ class ArucoDetector:
 
 
 if __name__ == "__main__":
-    from aruco_generator import ArucoGenerator
+    try:
+        from .aruco_generator import ArucoGenerator
+    except ImportError:
+        from aruco_generator import ArucoGenerator
 
     dictionary = ArucoDictionary("DICT_6X6_100")
 

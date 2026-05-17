@@ -14,6 +14,9 @@ Run examples:
     # Process a single frame captured with Space/Enter
     python main.py --source 0 --single-shot
 
+    # Generate a printable checkerboard PDF for camera calibration
+    python main.py --generate-checkerboard --checkerboard-rows 7 --checkerboard-cols 10
+
 Press ``q`` (or ESC) in the live view to quit.
 """
 from __future__ import annotations
@@ -23,13 +26,13 @@ from pathlib import Path
 
 import cv2
 
-from aruco_detector import ArucoDetector
-from aruco_dictionary import ArucoDictionary
-from aruco_generator import ArucoGenerator
-from camera_input import CameraInput
-from distance_estimator import DistanceEstimator
-from image_processor import ImageProcessor
-from visualizer import Visualizer
+from aruco.aruco_detector import ArucoDetector
+from aruco.aruco_dictionary import ArucoDictionary
+from aruco.aruco_generator import ArucoGenerator
+from camera.camera_input import CameraInput
+from processing.distance_estimator import DistanceEstimator
+from processing.image_processor import ImageProcessor
+from visualization.visualizer import Visualizer
 
 
 def parse_source(raw: str) -> int | str:
@@ -65,7 +68,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--generate-markers",
         action="store_true",
-        help="Save a 2x2 board of 4 markers to outputs/aruco_marker_board.png and exit.",
+        help="Save a 2x2 board of 4 markers to outputs/aruco_marker_board.pdf and exit.",
     )
     parser.add_argument(
         "--marker-size",
@@ -84,6 +87,31 @@ def parse_arguments() -> argparse.Namespace:
         type=int,
         default=60,
         help="White margin around the whole board in pixels (used with --generate-markers).",
+    )
+    parser.add_argument(
+        "--generate-checkerboard",
+        action="store_true",
+        help="Save a printable checkerboard PDF for camera calibration and exit.",
+    )
+    parser.add_argument(
+        "--checkerboard-rows",
+        type=int,
+        default=7,
+        help="Number of checkerboard SQUARES per row "
+             "(inner corners = rows - 1). Used with --generate-checkerboard.",
+    )
+    parser.add_argument(
+        "--checkerboard-cols",
+        type=int,
+        default=10,
+        help="Number of checkerboard SQUARES per column "
+             "(inner corners = cols - 1). Used with --generate-checkerboard.",
+    )
+    parser.add_argument(
+        "--checkerboard-output",
+        default=None,
+        help="Override output path for the checkerboard PDF "
+             "(default: outputs/checkerboard_<rows>_<cols>.pdf).",
     )
     parser.add_argument(
         "--single-shot",
@@ -136,7 +164,10 @@ def run_streaming(
                 break
 
             annotated, _corners, _ids, _distances = process_frame(
-                frame, detector, estimator, visualizer
+                frame,
+                detector,
+                estimator,
+                visualizer,
             )
             cv2.imshow(window, annotated)
             last_frame = annotated
@@ -169,7 +200,10 @@ def run_single_shot(
         return
 
     annotated, _corners, ids, distances = process_frame(
-        frame, detector, estimator, visualizer
+        frame,
+        detector,
+        estimator,
+        visualizer,
     )
 
     if ids is not None:
@@ -202,6 +236,25 @@ def main() -> None:
         )
         saved_to = generator.save_board()
         print(f"Saved 4-marker 2x2 board to {saved_to.resolve()}")
+        return
+
+    if args.generate_checkerboard:
+        from camera.checkerboard_generator import CheckerboardGenerator
+
+        checker = CheckerboardGenerator(
+            rows=args.checkerboard_rows,
+            cols=args.checkerboard_cols,
+        )
+        saved_to = checker.save(output_path=args.checkerboard_output)
+        inner_r, inner_c = checker.inner_corners
+        print(
+            f"Saved checkerboard ({checker.rows}x{checker.cols} squares) "
+            f"to {saved_to.resolve()}"
+        )
+        print(
+            f"For calibration use: "
+            f"python camera/camera_calibration.py --rows {inner_r} --cols {inner_c}"
+        )
         return
 
     source = parse_source(args.source)

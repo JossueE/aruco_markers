@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Optional, Tuple, Union
 
@@ -15,6 +16,9 @@ import cv2
 import numpy as np
 
 SourceType = Union[int, str]
+
+# OS detection idiom taken from /home/snorlix/camera_calibration/06_apply_calib.py:9-10
+op_sys = os.name
 
 
 class CameraInput:
@@ -39,8 +43,15 @@ class CameraInput:
         if self._is_file:
             self._cap = cv2.VideoCapture(self.source)
         else:
-            # Prefer the V4L2 backend on Linux for stable USB camera behaviour.
-            self._cap = cv2.VideoCapture(self.source, cv2.CAP_V4L2)
+            # OS-aware camera backend selection taken from
+            # /home/snorlix/camera_calibration/06_apply_calib.py:25-28
+            if op_sys == "nt":
+                self._cap = cv2.VideoCapture(self.source, cv2.CAP_DSHOW)
+            elif op_sys == "posix":
+                self._cap = cv2.VideoCapture(self.source, cv2.CAP_V4L2)
+            else:
+                self._cap = cv2.VideoCapture(self.source)
+
             self._cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
             self._cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
             self._cap.set(cv2.CAP_PROP_FPS, self.fps)
