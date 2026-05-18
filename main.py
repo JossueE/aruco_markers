@@ -246,7 +246,7 @@ def main() -> None:
             cols=args.checkerboard_cols,
         )
         saved_to = checker.save(output_path=args.checkerboard_output)
-        inner_r, inner_c = checker.inner_corners
+        inner_r, inner_c = checker.inner_corners()
         print(
             f"Saved checkerboard ({checker.rows}x{checker.cols} squares) "
             f"to {saved_to.resolve()}"

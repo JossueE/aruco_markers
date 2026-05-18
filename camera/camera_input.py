@@ -17,7 +17,7 @@ import numpy as np
 
 SourceType = Union[int, str]
 
-# OS detection idiom taken from /home/snorlix/camera_calibration/06_apply_calib.py:9-10
+# OS detection idiom taken from 06_apply_calib.py:9-10
 op_sys = os.name
 
 
@@ -44,7 +44,7 @@ class CameraInput:
             self._cap = cv2.VideoCapture(self.source)
         else:
             # OS-aware camera backend selection taken from
-            # /home/snorlix/camera_calibration/06_apply_calib.py:25-28
+            # 06_apply_calib.py:25-28
             if op_sys == "nt":
                 self._cap = cv2.VideoCapture(self.source, cv2.CAP_DSHOW)
             elif op_sys == "posix":

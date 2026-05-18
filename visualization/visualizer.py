@@ -30,8 +30,7 @@ class Visualizer:
         self.thickness = thickness
         self.font = cv2.FONT_HERSHEY_SIMPLEX
 
-    @staticmethod
-    def _marker_center(corner: np.ndarray) -> tuple[int, int]:
+    def marker_center(self, corner: np.ndarray) -> tuple[int, int]:
         """Returns the (x, y) center pixel of a marker."""
         points = corner.reshape(4, 2)
         cx = float(np.mean(points[:, 0]))
@@ -52,7 +51,7 @@ class Visualizer:
         cv2.aruco.drawDetectedMarkers(out, corners, ids, self.color_marker)
 
         for corner, marker_id in zip(corners, ids.flatten()):
-            cx, cy = self._marker_center(corner)
+            cx, cy = self.marker_center(corner)
             cv2.circle(out, (cx, cy), 4, self.color_center, -1)
             cv2.putText(
                 out,

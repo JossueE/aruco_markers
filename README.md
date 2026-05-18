@@ -151,6 +151,6 @@ Press `q` (or `ESC`) in any live window to quit.
   squares.
 * Without calibration, distance estimation assumes an approximate 60 degree
   horizontal field of view.
-* Several blocks were re-used verbatim from `/home/snorlix/camera_calibration/`.
+* Several blocks were re-used verbatim from `camera_calibration` provided by PhD. David Balderas.
   Each one is annotated in the code with a comment pointing back to the
   original file and line numbers.

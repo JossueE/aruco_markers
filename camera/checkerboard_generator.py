@@ -51,7 +51,6 @@ class CheckerboardGenerator:
         self.rows = rows
         self.cols = cols
 
-    @property
     def inner_corners(self) -> tuple[int, int]:
         """Inner-corner count expected by ``cv2.findChessboardCorners``."""
         return self.rows - 1, self.cols - 1
@@ -104,7 +103,7 @@ class CheckerboardGenerator:
 if __name__ == "__main__":
     generator = CheckerboardGenerator(rows=7, cols=10)
     saved_to = generator.save()
-    inner_r, inner_c = generator.inner_corners
+    inner_r, inner_c = generator.inner_corners()
     print(f"Saved checkerboard ({generator.rows}x{generator.cols} squares) to: "
           f"{saved_to.resolve()}")
     print(f"For calibration use: --rows {inner_r} --cols {inner_c}")

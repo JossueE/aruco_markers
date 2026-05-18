@@ -49,7 +49,7 @@ class ArucoGenerator:
     def generate_marker(self, marker_id: int) -> np.ndarray:
         """Returns a single marker as a grayscale image."""
         return cv2.aruco.generateImageMarker(
-            self.dictionary.opencv_dictionary,
+            self.dictionary.opencv_dictionary(),
             marker_id,
             self.marker_size,
         )
@@ -91,13 +91,12 @@ class ArucoGenerator:
 
         image = self.generate_board()
         if output_path.suffix.lower() == ".pdf":
-            self._write_pdf(image, output_path)
+            self.write_pdf(image, output_path)
         else:
             cv2.imwrite(str(output_path), image)
         return output_path
 
-    @staticmethod
-    def _write_pdf(image: np.ndarray, output_path: Path) -> None:
+    def write_pdf(self, image: np.ndarray, output_path: Path) -> None:
         """Writes a single grayscale image as a minimal PDF."""
         height, width = image.shape[:2]
         compressed = zlib.compress(image.tobytes())

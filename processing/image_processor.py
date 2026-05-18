@@ -10,7 +10,6 @@ import numpy as np
 class ImageProcessor:
     """Stateless image transformations used through the pipeline."""
 
-    @staticmethod
     def to_grayscale(image: np.ndarray) -> np.ndarray:
         """Converts a BGR image to single-channel grayscale.
 
@@ -22,22 +21,19 @@ class ImageProcessor:
             return image
         return cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
-    @staticmethod
     def resize(image: np.ndarray, width: int, height: int) -> np.ndarray:
         """Returns a resized copy of the image."""
         return cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
 
-    @staticmethod
     def undistort(
         frame: np.ndarray,
         camera_matrix: np.ndarray,
         dist_coeffs: np.ndarray,
     ) -> np.ndarray:
         """Returns an undistorted copy of ``frame``."""
-        # Undistortion call taken from /home/snorlix/camera_calibration/06_apply_calib.py:32
+        # Undistortion call taken from 06_apply_calib.py:32
         return cv2.undistort(frame, camera_matrix, dist_coeffs, None, camera_matrix)
 
-    @staticmethod
     def compute_optimal_new_camera_matrix(
         frame_shape: Tuple[int, int],
         camera_matrix: np.ndarray,
@@ -46,13 +42,12 @@ class ImageProcessor:
         """Returns ``(new_camera_matrix, roi)`` for the given frame size."""
         h, w = frame_shape[:2]
         # getOptimalNewCameraMatrix call taken from
-        # /home/snorlix/camera_calibration/07_apply_calib_roi.py:31
+        # 07_apply_calib_roi.py:31
         new_camera_matrix, roi = cv2.getOptimalNewCameraMatrix(
             camera_matrix, dist_coeffs, (h, w), 0, (h, w)
         )
         return new_camera_matrix, roi
 
-    @staticmethod
     def undistort_with_roi(
         frame: np.ndarray,
         camera_matrix: np.ndarray,
@@ -62,7 +57,7 @@ class ImageProcessor:
     ) -> np.ndarray:
         """Undistorts ``frame`` and crops to the valid ROI."""
         # Undistort + ROI crop block taken from
-        # /home/snorlix/camera_calibration/07_apply_calib_roi.py:42-50
+        # 07_apply_calib_roi.py:42-50
         x, y, w1, h1 = roi
         yh1 = y + h1
         xw1 = x + w1

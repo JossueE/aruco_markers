@@ -22,7 +22,7 @@ class ArucoDetector:
         self.dictionary = aruco_dictionary
         self._params = cv2.aruco.DetectorParameters()
         self._detector = cv2.aruco.ArucoDetector(
-            self.dictionary.opencv_dictionary,
+            self.dictionary.opencv_dictionary(),
             self._params,
         )
 

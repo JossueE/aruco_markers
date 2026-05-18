@@ -25,12 +25,11 @@ class DistanceEstimator:
         self.calibration_path = Path(calibration_path)
         self.camera_matrix: Optional[np.ndarray] = None
         self.dist_coeffs: Optional[np.ndarray] = None
-        self._object_points = self._build_object_points(marker_length_mm)
+        self._object_points = self.build_object_points(marker_length_mm)
 
         self._load_calibration()
 
-    @staticmethod
-    def _build_object_points(marker_length_mm: float) -> np.ndarray:
+    def build_object_points(self, marker_length_mm: float) -> np.ndarray:
         """3D corner coordinates in the marker's own reference frame.
 
         The origin is the marker centre.  Z is zero because the marker is flat.
@@ -63,7 +62,6 @@ class DistanceEstimator:
                     f"(reprojection error {float(data['reprojection_error']):.4f} px)."
                 )
 
-    @property
     def is_calibrated(self) -> bool:
         return self.camera_matrix is not None and self.dist_coeffs is not None
 
@@ -75,7 +73,7 @@ class DistanceEstimator:
         """
         image_points = corners.reshape(4, 2).astype(np.float32)
 
-        if self.is_calibrated:
+        if self.is_calibrated():
             success, _rvec, tvec = cv2.solvePnP(
                 self._object_points,
                 image_points,
@@ -107,4 +105,4 @@ if __name__ == "__main__":
     )
     distance_mm = estimator.estimate(fake_corners, frame_width=640)
     print(f"Estimated distance (fallback): {distance_mm:.1f} mm")
-    print("Calibrated:", estimator.is_calibrated)
+    print("Calibrated:", estimator.is_calibrated())

@@ -32,7 +32,7 @@ def create_object_points(rows: int, cols: int, square_size: float) -> np.ndarray
     Generates the 3D coordinates of the chessboard corners in the real world.
     We assume the chessboard is flat, so the Z coordinate is always 0.
     """
-    # Object points pattern taken from /home/snorlix/camera_calibration/05_calib_camera.py:27-28
+    # Object points pattern taken from 05_calib_camera.py:27-28
     # prepare object points, like (0,0,0), (1,0,0), (2,0,0) ...., (6,4,0), (6,5,0)
     object_points = np.zeros((cols * rows, 3), np.float32)
     object_points[:, :2] = np.mgrid[0:cols, 0:rows].T.reshape(-1, 2)
@@ -52,7 +52,7 @@ def calibrate_camera_and_save(
     if len(object_points) < 3:
         raise ValueError(f"Need at least 3 views to calibrate. Found: {len(object_points)}")
 
-    # Calibrate Camera - taken from /home/snorlix/camera_calibration/05_calib_camera.py:70
+    # Calibrate Camera - taken from 05_calib_camera.py:70
     ret, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.calibrateCamera(
         object_points, image_points, image_size, None, None
     )
@@ -114,7 +114,7 @@ def main() -> None:
 
         gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-        # findChessboardCorners flags taken from /home/snorlix/camera_calibration/05_calib_camera.py:50
+        # findChessboardCorners flags taken from 05_calib_camera.py:50
         # If desired number of corners are found in the image then ret = True
         corners_found, corners = cv2.findChessboardCorners(
             gray_frame,
@@ -124,7 +124,7 @@ def main() -> None:
 
         display_frame = frame.copy()
         if corners_found:
-            # Draw and display the corners - taken from /home/snorlix/camera_calibration/05_calib_camera.py:58
+            # Draw and display the corners - taken from 05_calib_camera.py:58
             cv2.drawChessboardCorners(display_frame, pattern_size, corners, corners_found)
 
         # Update UI
@@ -146,9 +146,9 @@ def main() -> None:
             break
             
         elif key == ord(" ") and corners_found:
-            # termination criteria taken from /home/snorlix/camera_calibration/05_calib_camera.py:20
+            # termination criteria taken from 05_calib_camera.py:20
             termination_criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.001)
-            # refining pixel coordinates for given 2d points - taken from /home/snorlix/camera_calibration/05_calib_camera.py:55
+            # refining pixel coordinates for given 2d points - taken from 05_calib_camera.py:55
             refined_corners = cv2.cornerSubPix(
                 gray_frame, corners, (11, 11), (-1, -1), termination_criteria
             )

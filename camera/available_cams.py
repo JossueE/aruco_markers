@@ -6,7 +6,7 @@ for ~1.5 seconds so you can identify which physical lens is at which index.
 import cv2
 
 # Text overlay constants taken verbatim from
-# /home/snorlix/camera_calibration/03_available_cams.py:6-18
+# 03_available_cams.py:6-18
 font = cv2.FONT_HERSHEY_SIMPLEX
 org = (00, 185)
 fontScale = 1
@@ -17,7 +17,7 @@ thickness = 2
 def check_cameras(max_cameras: int = 10):
     """Scan camera indices 0..max_cameras-1 and briefly display each feed.
 
-    Function body taken from /home/snorlix/camera_calibration/03_available_cams.py:20-46
+    Function body taken from 03_available_cams.py:20-46
     Returns the list of camera indices that responded successfully.
     """
     cams_test = 0
@@ -46,6 +46,6 @@ def check_cameras(max_cameras: int = 10):
 
 if __name__ == "__main__":
     # Entry point pattern taken from
-    # /home/snorlix/camera_calibration/03_available_cams.py:48-52
+    # 03_available_cams.py:48-52
     c = check_cameras()
     print(c)
